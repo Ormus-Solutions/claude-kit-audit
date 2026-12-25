@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "claude-kit-audit"
+version = "0.1.0"
+description = "What in a Claude Code set-up costs context, is unused, fails or is slow: skills, commands, agents, hooks, plugins, MCP servers, rules and docs."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+claude-kit-audit = "claude_kit_audit.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/claude_kit_audit"]
+
+[tool.ruff]
+line-length = 100
