@@ -9,6 +9,10 @@ model invocation disabled), one command, one agent, two hooks (one slow, one fai
 server, one rule, two docs, and two transcripts. Every message text in the transcripts carries
 MARKER, so a test can prove that no transcript text reaches the output. Beside the .claude folder
 it writes candidates/notes-writer, a skill that is not installed, for `skills overlap`.
+
+It writes over .claude/settings.json and .claude.json of the folder you name. So it refuses, and
+writes nothing, when that folder holds a .claude folder with something in it, or a .claude.json,
+and no .claude/projects/-demo-project: that is not a home this script made. Never name a real home.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ from typing import Any
 MARKER = "PINEAPPLEMARKER"
 SLOW_HOOK = "python3 ~/.claude/hooks/lint-guard.py"
 FAILING_HOOK = "bash ~/.claude/hooks/format-check.sh"
+DEMO_PROJECT = "projects/-demo-project"  # the sign of a home that this script made
 
 
 def write(p: Path, text: str, age_days: float = 90) -> Path:
@@ -83,10 +88,26 @@ def hook(ts: float, kind: str, command: str, event: str, ms: int, code: int = 0)
     return line({"type": "attachment", "timestamp": stamp(ts), "attachment": att})
 
 
+def not_ours(home: Path) -> bool:
+    """True when `home` holds a .claude folder with something in it, or a .claude.json, and the
+    transcripts folder that only this script writes is not there."""
+    claude = home / ".claude"
+    if (claude / DEMO_PROJECT).is_dir():
+        return False
+    empty = claude.is_dir() and not any(claude.iterdir())
+    return (home / ".claude.json").exists() or (claude.exists() and not empty)
+
+
 def build(home: Path, now: float | None = None) -> Path:
-    """Write the invented home under `home` and return its .claude folder."""
+    """Write the invented home under `home` and return its .claude folder. Exit, with nothing
+    written, when `home` holds a config that this script did not make."""
     now = time.time() if now is None else now
     claude = home / ".claude"
+    if not_ours(home):
+        sys.exit(
+            f"demo_home: {home} holds a .claude folder or a .claude.json that is not a demo home "
+            "(no .claude/projects/-demo-project). Nothing was written. Name a new folder."
+        )
     skill = "---\nname: {0}\ndescription: {1}\n{2}---\n# {0}\n\nSteps for {0}.\n"
     write(
         claude / "skills/release-notes/SKILL.md",
@@ -169,7 +190,7 @@ def build(home: Path, now: float | None = None) -> Path:
         hook(t + 120 + i, "hook_non_blocking_error", FAILING_HOOK, "PostToolUse", 35, 2)
         for i in range(4)
     ]
-    project = claude / "projects/-demo-project"
+    project = claude / DEMO_PROJECT
     write(project / "session-a.jsonl", "".join(a), age_days=0)
     write(project / "session-b.jsonl", "".join(b), age_days=0)
     return claude
