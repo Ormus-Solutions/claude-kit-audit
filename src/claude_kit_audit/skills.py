@@ -193,7 +193,10 @@ def scan_tree(root: Path, source: str, prefix: str = "") -> list[Entry]:
         for p in sorted(agents.rglob("*.md")):
             if p.name == "README.md" or hidden(p.relative_to(agents).parts) or not p.is_file():
                 continue
-            own = frontmatter(p.read_text(errors="replace"))[0].get("name")
+            try:
+                own = frontmatter(p.read_text(errors="replace"))[0].get("name")
+            except OSError:
+                own = None  # read_entry reports the file as unreadable, under its file name
             out.append(read_entry("agent", prefix + (own or p.stem), p, source))
     return out
 
