@@ -13,8 +13,9 @@
 ## What its output can hold
 
 Names, sizes, counts, times, the paths of your skills, rules and docs, and each hook command as it
-is written in `settings.json`, cut to 120 characters. If a hook command carries a secret, the
-secret is in the output. Read the output before you share it.
+is written in `settings.json`, cut to 120 characters. `skills --json` also holds the description of
+every skill, command and agent, in full. If a hook command carries a secret, the secret is in the
+output. Read the output before you share it.
 
 ## Report a problem
 

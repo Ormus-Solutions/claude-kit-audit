@@ -9,7 +9,7 @@ bash scripts/check.sh
 It must end with a line like this one, with the number of tests that ran:
 
 ```
-check: 46 tests ok, ruff clean, scrub clean
+check: 50 tests ok, ruff clean, scrub clean
 ```
 
 The gate needs `python3` (3.11 or newer) and `git`. It uses `ruff` when it is installed and says

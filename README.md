@@ -64,7 +64,9 @@ Every line below comes from the invented home that `tests/demo_home.py` writes: 
 command, one agent, two hooks, one MCP server, one rule, two docs and two transcripts, and beside
 it one candidate skill that is not installed. You can make the same home and get the same output;
 only the date and the "ago" times follow your clock. If `CLAUDE_CONFIG_DIR` is set in your shell,
-unset it for these commands: it names the folder to read and wins over `HOME`.
+unset it for these commands: it names the folder to read and wins over `HOME`. The first command
+prints the config folder it wrote. It writes over `.claude/settings.json` and `.claude.json` of
+the folder you name, so it refuses a folder whose `.claude` or `.claude.json` it did not make.
 
 ```bash
 python3 tests/demo_home.py /tmp/demo-home
@@ -72,6 +74,7 @@ HOME=/tmp/demo-home claude-kit-audit kit
 ```
 
 ```
+/tmp/demo-home/.claude
 Kit: 11 items, 2 to fix, 2 unused, 2 transcripts of the last 30 days.
 
 By kind
@@ -177,7 +180,7 @@ alive: it is not reported as unused.
 
 | Finding | Rule |
 |---|---|
-| broken | no front matter, no description, a skill folder without `SKILL.md`, an agent without name and description, an identical copy |
+| broken | no front matter, no description, a skill folder without `SKILL.md`, an agent without name and description, an identical copy, a file that cannot be read |
 | unused | listed, no use in the window, named nowhere |
 | heavy | body over 5,000 bytes, and used |
 | long | description over 500 characters; over 1,024 it also breaks the Agent Skills spec limit |
@@ -214,14 +217,16 @@ hold a use are parsed.
 | `<config>/scripts/*`, `<config>/CLAUDE.md`, rules | searched for the names of skills and commands |
 | `<config>/projects/*/**/*.jsonl` (the transcripts) | tool names, Skill and Agent targets, typed `/command` names, paths of Markdown files under a `docs/` folder, whether a file tool touched a skill's, command's or agent's own file, and for each hook run its command, event, exit code and time |
 
-It prints counts, names, sizes and times. It never prints or stores a line of transcript text:
+It prints counts, names, sizes and times, and with `skills --json` the description of every
+skill, command and agent. It never prints or stores a line of transcript text:
 not a message, not a tool result, not a hook's output. The tests put a marker word in every
 message and hook output of the invented transcripts and fail if it shows up in any output or in
 the cache.
 
 The one file it writes is `scan.json` in `$XDG_CACHE_HOME/claude-kit-audit` (else
 `~/.cache/claude-kit-audit`). It holds the transcript paths, their offsets and the counts above.
-Delete it at any time. The `skills` view writes nothing.
+It keeps each hook command in full, as the transcript recorded it: the cut to 120 characters is
+for the output only. Delete it at any time. The `skills` view writes nothing.
 
 ## Limits
 
