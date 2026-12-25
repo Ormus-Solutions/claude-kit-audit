@@ -132,5 +132,34 @@ class DemoHome(HomeCase):
             run("kit", "--days", "0")
 
 
+class DemoHomeGuard(HomeCase):
+    """demo_home.py writes over two files: it must not do that to a home it did not make."""
+
+    def refused(self) -> str:
+        with self.assertRaises(SystemExit) as stop:
+            demo_home.build(self.home)
+        return str(stop.exception)
+
+    def test_a_config_folder_of_someone_else_is_refused(self) -> None:
+        settings = demo_home.write(self.roots.settings, '{"mine": true}\n')
+        state = demo_home.write(self.home / ".claude.json", '{"mine": true}\n')
+        self.assertIn("not a demo home", self.refused())
+        self.assertEqual(settings.read_text(), '{"mine": true}\n')
+        self.assertEqual(state.read_text(), '{"mine": true}\n')
+        self.assertFalse((self.roots.claude / "skills").exists())  # nothing was written
+
+    def test_a_claude_json_beside_an_empty_folder_is_refused(self) -> None:
+        state = demo_home.write(self.home / ".claude.json", '{"mine": true}\n')
+        self.assertIn("not a demo home", self.refused())
+        self.assertEqual(state.read_text(), '{"mine": true}\n')
+
+    def test_a_new_folder_and_its_own_demo_home_are_written(self) -> None:
+        fresh = self.tmp / "fresh"
+        for _ in range(2):  # the second run finds the home of the first and writes it again
+            claude = demo_home.build(fresh)
+            self.assertEqual(claude, fresh / ".claude")
+            self.assertTrue((claude / "projects/-demo-project/session-a.jsonl").is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

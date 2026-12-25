@@ -65,6 +65,19 @@ class Inventory(HomeCase):
         self.assertFalse(got["nameless"].listed)
         self.assertTrue(got["nameless"].problems[0].startswith("not loaded"))
 
+    def test_an_unreadable_agent_is_reported_not_fatal(self) -> None:
+        r = self.roots
+        locked = write(r.agents / "locked.md", "---\nname: vault\ndescription: d\n---\n")
+        locked.chmod(0)
+        self.addCleanup(locked.chmod, 0o600)
+        if os.access(locked, os.R_OK):
+            self.skipTest("this user reads a file of mode 000")
+        got = {e.name: e for e in skills.inventory(r)}
+        self.assertEqual(set(got), {"locked"})  # its own name is in the file: the file name stands
+        self.assertEqual(got["locked"].kind, "agent")
+        self.assertFalse(got["locked"].listed)
+        self.assertEqual(got["locked"].problems, ["unreadable: Permission denied"])
+
     def test_plugin_items_only_when_enabled(self) -> None:
         r = self.roots
         on, off = self.tmp / "p-on", self.tmp / "p-off"
