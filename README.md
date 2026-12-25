@@ -21,6 +21,9 @@ One command, two views of the folder Claude Code keeps its set-up in:
   with its use, its errors and its speed in the last 30 days, and a flag when it is missing,
   failing, slow, has a problem or is unused.
 
+It is for anyone whose Claude Code set-up has grown: many skills, commands, agents, hooks, plugins
+or MCP servers, and no list of which ones are used.
+
 It reads. It never changes your set-up. Python standard library only.
 
 ## Install
@@ -29,6 +32,22 @@ It reads. It never changes your set-up. Python standard library only.
 git clone https://github.com/Ormus-Solutions/claude-kit-audit
 pip install ./claude-kit-audit
 ```
+
+If `pip` is not on your system, or you want the tool apart from the system's Python, install it
+in a virtual environment:
+
+```bash
+python3 -m venv kit-audit-venv
+. kit-audit-venv/bin/activate
+pip install ./claude-kit-audit
+claude-kit-audit --version
+```
+
+```
+0.1.0
+```
+
+The install fetches the build tool `hatchling` from PyPI. The tool itself has no dependencies.
 
 Or run it from the clone with nothing installed:
 
@@ -44,7 +63,8 @@ Needs Python 3.11 or newer.
 Every line below comes from the invented home that `tests/demo_home.py` writes: three skills, one
 command, one agent, two hooks, one MCP server, one rule, two docs and two transcripts, and beside
 it one candidate skill that is not installed. You can make the same home and get the same output;
-only the date and the "ago" times follow your clock:
+only the date and the "ago" times follow your clock. If `CLAUDE_CONFIG_DIR` is set in your shell,
+unset it for these commands: it names the folder to read and wins over `HOME`.
 
 ```bash
 python3 tests/demo_home.py /tmp/demo-home
@@ -124,6 +144,10 @@ Candidate notes-writer: 88 bytes, about 22 tokens (estimate) per session, 152 by
     0.07  standup                        command, 1 uses
   verdict: overlaps release-notes; install it only if it is clearly better.
 ```
+
+The verdict is `overlaps` from a word overlap of 0.4 with the closest installed skill or command,
+`related` from 0.25, and `no close overlap measured` below that. A name that is already taken is
+reported first. The command exits 1 when the folder holds no `SKILL.md`, or more than one.
 
 ## Options
 
@@ -228,7 +252,8 @@ bash scripts/check.sh
 ```
 
 The gate runs the tests on invented data in temporary folders and scans the tracked files for
-home paths, private addresses and mail addresses. See [CONTRIBUTING.md](CONTRIBUTING.md).
+home paths, private addresses and mail addresses. See [CONTRIBUTING.md](CONTRIBUTING.md), and
+[SECURITY.md](SECURITY.md) for what the tool touches and how to report a problem.
 
 ## License
 
