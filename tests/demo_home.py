@@ -7,7 +7,8 @@
 It holds three skills (one in use, one unused with a description close to the first, one with
 model invocation disabled), one command, one agent, two hooks (one slow, one failing), one MCP
 server, one rule, two docs, and two transcripts. Every message text in the transcripts carries
-MARKER, so a test can prove that no transcript text reaches the output.
+MARKER, so a test can prove that no transcript text reaches the output. Beside the .claude folder
+it writes candidates/notes-writer, a skill that is not installed, for `skills overlap`.
 """
 
 from __future__ import annotations
@@ -100,6 +101,14 @@ def build(home: Path, now: float | None = None) -> Path:
         skill.format(
             "changelog-draft",
             "Draft a changelog and release notes from merged commits since the last version tag.",
+            "",
+        ),
+    )
+    write(
+        home / "candidates/notes-writer/SKILL.md",
+        skill.format(
+            "notes-writer",
+            "Write release notes from the merged commits since the last version tag.",
             "",
         ),
     )

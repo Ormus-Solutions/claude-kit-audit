@@ -42,8 +42,9 @@ Needs Python 3.11 or newer.
 ## Example
 
 Every line below comes from the invented home that `tests/demo_home.py` writes: three skills, one
-command, one agent, two hooks, one MCP server, one rule, two docs and two transcripts. You can
-make the same home and get the same output:
+command, one agent, two hooks, one MCP server, one rule, two docs and two transcripts, and beside
+it one candidate skill that is not installed. You can make the same home and get the same output;
+only the date and the "ago" times follow your clock:
 
 ```bash
 python3 tests/demo_home.py /tmp/demo-home
@@ -112,11 +113,11 @@ Dormant, not listed: no cost per session, remove only to tidy: 1
 Before you install a skill, compare it with what you have:
 
 ```bash
-HOME=/tmp/demo-home claude-kit-audit skills overlap /tmp/candidates/notes-writer
+HOME=/tmp/demo-home claude-kit-audit skills overlap /tmp/demo-home/candidates/notes-writer
 ```
 
 ```
-Candidate notes-writer: 88 bytes, about 22 tokens (estimate) per session, 127 bytes, about 31 tokens (estimate) per use.
+Candidate notes-writer: 88 bytes, about 22 tokens (estimate) per session, 152 bytes, about 38 tokens (estimate) per use.
   closest installed (word overlap; uses in the last 30 days):
     0.70  release-notes                  skill, 2 uses
     0.64  changelog-draft                skill, 0 uses
@@ -172,10 +173,10 @@ alive: it is not reported as unused.
 | unused | no use in the window: an enabled plugin (not one that ships hooks, or whose name ends in `-lsp`), an MCP server, a listed skill, command or agent, a doc |
 
 **The scan.** The kit view reads the transcripts changed in the window, in whole lines, and keeps
-per file the offset it reached. The next run reads only what was added. A file that shrank or
-whose first 1,024 bytes changed is read again from the start. The use of skills, commands and
-agents is counted on every run from all transcripts, but only the records that can hold a use
-are parsed.
+per file the offset it reached. The next run reads only what was added. A file that shrank, or
+that grew and whose first 1,024 bytes changed, is read again from the start. The use of skills,
+commands and agents is counted on every run from all transcripts, but only the records that can
+hold a use are parsed.
 
 ## What it reads, and what it keeps
 
